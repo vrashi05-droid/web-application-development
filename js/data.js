@@ -1,0 +1,497 @@
+/* CampusPool — Seed Data & Geography Coordinates */
+(function () {
+  const DAYS_ORDER = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+  // Real-ish neighborhood coordinates centered around a university campus (approx. Bengaluru/Indiranagar-scale grid)
+  const NEIGHBORHOODS = [
+    { id: 'indiranagar', name: 'Indiranagar', lat: 12.9719, lng: 77.6412, zone: 'East' },
+    { id: 'koramangala', name: 'Koramangala', lat: 12.9352, lng: 77.6245, zone: 'South-East' },
+    { id: 'jayanagar', name: 'Jayanagar', lat: 12.9299, lng: 77.5838, zone: 'South' },
+    { id: 'jpnagar', name: 'JP Nagar', lat: 12.9077, lng: 77.5851, zone: 'South' },
+    { id: 'hsr', name: 'HSR Layout', lat: 12.9116, lng: 77.6474, zone: 'South-East' },
+    { id: 'btm', name: 'BTM Layout', lat: 12.9166, lng: 77.6101, zone: 'South' },
+    { id: 'malleswaram', name: 'Malleshwaram', lat: 13.0031, lng: 77.5643, zone: 'North-West' },
+    { id: 'hebbal', name: 'Hebbal', lat: 13.0358, lng: 77.5970, zone: 'North' },
+    { id: 'whitefield', name: 'Whitefield', lat: 12.9698, lng: 77.7499, zone: 'Far East' },
+    { id: 'ulsoor', name: 'Ulsoor', lat: 12.9817, lng: 77.6283, zone: 'Central-East' },
+    { id: 'rajajinagar', name: 'Rajajinagar', lat: 12.9982, lng: 77.5530, zone: 'West' },
+    { id: 'basavanagudi', name: 'Basavanagudi', lat: 12.9406, lng: 77.5738, zone: 'South-West' }
+  ];
+
+  const DESTINATIONS = [
+    { id: 'main_gate', name: 'Main Campus Gate', lat: 12.9602, lng: 77.6010 },
+    { id: 'eng_block', name: 'North Gate (Engg Block)', lat: 12.9648, lng: 77.6042 },
+    { id: 'science_block', name: 'Science & Labs Block', lat: 12.9580, lng: 77.5965 },
+    { id: 'library_gate', name: 'Central Library Gate', lat: 12.9615, lng: 77.5988 },
+    { id: 'hostel_gate', name: 'Hostel Complex Gate', lat: 12.9562, lng: 77.6062 }
+  ];
+
+  const AVATAR_COLORS = ['#0f766e', '#0284c7', '#7c3aed', '#db2777', '#ea580c', '#16a34a', '#4f46e5'];
+
+  function makeSeedState() {
+    const today = new Date().toISOString().slice(0, 10);
+    const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+
+    return {
+      version: 1,
+      currentUserId: 'u1',
+      users: [
+        {
+          id: 'u1',
+          name: 'Priya Nair',
+          email: 'priya.n@college.edu',
+          password: 'password',
+          phone: '+91 98765 41201',
+          dept: 'CSE · 3rd Year',
+          gender: 'female',
+          neighborhoodId: 'indiranagar',
+          verified: true,
+          role: 'student',
+          avatarColor: '#0f766e',
+          emergencyName: 'Meera Nair (Mom)',
+          emergencyPhone: '+91 98450 11220',
+          rating: 4.9,
+          reviewCount: 4,
+          bio: 'Morning commute to Engg Block. Punctual & music friendly.'
+        },
+        {
+          id: 'u2',
+          name: 'Arjun Menon',
+          email: 'arjun.m@college.edu',
+          password: 'password',
+          phone: '+91 98765 41202',
+          dept: 'ECE · 4th Year',
+          gender: 'male',
+          neighborhoodId: 'ulsoor',
+          verified: true,
+          role: 'student',
+          avatarColor: '#0284c7',
+          emergencyName: 'Suresh Menon (Dad)',
+          emergencyPhone: '+91 98450 22331',
+          rating: 4.8,
+          reviewCount: 3,
+          bio: 'Drive a hatchback Mon–Fri. Happy to split fuel fairly.'
+        },
+        {
+          id: 'u3',
+          name: 'Sneha Kulkarni',
+          email: 'sneha.k@college.edu',
+          password: 'password',
+          phone: '+91 98765 41203',
+          dept: 'Data Science · 2nd Year',
+          gender: 'female',
+          neighborhoodId: 'koramangala',
+          verified: true,
+          role: 'student',
+          avatarColor: '#db2777',
+          emergencyName: 'Asha Kulkarni',
+          emergencyPhone: '+91 98450 33442',
+          rating: 5.0,
+          reviewCount: 2,
+          bio: 'Prefer women-only rides for 8:30 AM lectures.'
+        },
+        {
+          id: 'u4',
+          name: 'Rohan Verma',
+          email: 'rohan.v@college.edu',
+          password: 'password',
+          phone: '+91 98765 41204',
+          dept: 'ME · 3rd Year',
+          gender: 'male',
+          neighborhoodId: 'hsr',
+          verified: true,
+          role: 'student',
+          avatarColor: '#ea580c',
+          emergencyName: 'Vikram Verma',
+          emergencyPhone: '+91 98450 44553',
+          rating: 4.6,
+          reviewCount: 2,
+          bio: 'Have a scooter with an extra ISI helmet.'
+        },
+        {
+          id: 'u5',
+          name: 'Diya Patel',
+          email: 'diya.p@college.edu',
+          password: 'password',
+          phone: '+91 98765 41205',
+          dept: 'Biotech · 1st Year',
+          gender: 'female',
+          neighborhoodId: 'jayanagar',
+          verified: false,
+          role: 'student',
+          avatarColor: '#7c3aed',
+          emergencyName: 'Kiran Patel',
+          emergencyPhone: '+91 98450 55664',
+          rating: 4.7,
+          reviewCount: 1,
+          bio: 'New to campus, looking for regular morning rides!'
+        },
+        {
+          id: 'u6',
+          name: 'Kabir Rao',
+          email: 'kabir.r@college.edu',
+          password: 'password',
+          phone: '+91 98765 41206',
+          dept: 'MBA · 2nd Year',
+          gender: 'male',
+          neighborhoodId: 'indiranagar',
+          verified: true,
+          role: 'student',
+          avatarColor: '#4f46e5',
+          emergencyName: 'Deepak Rao',
+          emergencyPhone: '+91 98450 66775',
+          rating: 4.8,
+          reviewCount: 2,
+          bio: 'Sedan with AC. Departing near CMH Metro.'
+        },
+        {
+          id: 'admin1',
+          name: 'Campus Admin',
+          email: 'admin@college.edu',
+          password: 'admin',
+          phone: '+91 80 2233 4455',
+          dept: 'Student Transport Office',
+          gender: 'prefer_not',
+          neighborhoodId: 'indiranagar',
+          verified: true,
+          role: 'admin',
+          avatarColor: '#0f172a',
+          emergencyName: 'Campus Security Desk',
+          emergencyPhone: '+91 80 2233 9999',
+          rating: 5.0,
+          reviewCount: 0,
+          bio: 'CampusPool Safety & Moderation Team'
+        }
+      ],
+      rides: [
+        {
+          id: 'r1',
+          userId: 'u1',
+          type: 'request',
+          originId: 'indiranagar',
+          landmark: 'Indiranagar Metro Gate 1',
+          destId: 'eng_block',
+          scheduleType: 'recurring',
+          date: today,
+          departTime: '08:30',
+          timeWindow: 15,
+          days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+          vehicle: 'car',
+          seats: 1,
+          cost: 40,
+          safety: 'any',
+          notes: 'Flexible up to 8:45 AM on Wednesdays. Happy to split fuel!',
+          status: 'active',
+          createdAt: Date.now() - 86400000 * 3
+        },
+        {
+          id: 'r2',
+          userId: 'u2',
+          type: 'offer',
+          originId: 'ulsoor',
+          landmark: 'Ulsoor Lake Entrance',
+          destId: 'eng_block',
+          scheduleType: 'recurring',
+          date: today,
+          departTime: '08:25',
+          timeWindow: 20,
+          days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+          vehicle: 'car',
+          seats: 2,
+          totalSeats: 3,
+          cost: 35,
+          safety: 'any',
+          notes: 'Maruti Swift AC. Passing right by Indiranagar 100ft Road.',
+          status: 'active',
+          createdAt: Date.now() - 86400000 * 2
+        },
+        {
+          id: 'r3',
+          userId: 'u6',
+          type: 'offer',
+          originId: 'indiranagar',
+          landmark: 'CMH Road Metro Station',
+          destId: 'eng_block',
+          scheduleType: 'recurring',
+          date: today,
+          departTime: '08:35',
+          timeWindow: 15,
+          days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+          vehicle: 'car',
+          seats: 3,
+          totalSeats: 3,
+          cost: 30,
+          safety: 'any',
+          notes: 'Clean sedan, leave right after 8:35. No smoking.',
+          status: 'active',
+          createdAt: Date.now() - 86400000 * 1.5
+        },
+        {
+          id: 'r4',
+          userId: 'u3',
+          type: 'offer',
+          originId: 'koramangala',
+          landmark: 'Sony World Signal',
+          destId: 'main_gate',
+          scheduleType: 'recurring',
+          date: today,
+          departTime: '08:40',
+          timeWindow: 15,
+          days: ['Mon', 'Tue', 'Thu', 'Fri'],
+          vehicle: 'car',
+          seats: 2,
+          totalSeats: 2,
+          cost: 45,
+          safety: 'women_only',
+          notes: 'Women-only morning carpool. Quick pickup near Forum Mall.',
+          status: 'active',
+          createdAt: Date.now() - 86400000 * 4
+        },
+        {
+          id: 'r5',
+          userId: 'u4',
+          type: 'offer',
+          originId: 'hsr',
+          landmark: 'BDA Complex HSR',
+          destId: 'main_gate',
+          scheduleType: 'recurring',
+          date: today,
+          departTime: '09:00',
+          timeWindow: 20,
+          days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+          vehicle: 'bike',
+          seats: 1,
+          totalSeats: 1,
+          cost: 0,
+          safety: 'any',
+          notes: 'Free pillion seat! Spare helmet included.',
+          status: 'active',
+          createdAt: Date.now() - 86400000 * 1
+        },
+        {
+          id: 'r6',
+          userId: 'u5',
+          type: 'request',
+          originId: 'jayanagar',
+          landmark: 'Jayanagar 4th Block Bus Stand',
+          destId: 'science_block',
+          scheduleType: 'recurring',
+          date: today,
+          departTime: '08:45',
+          timeWindow: 25,
+          days: ['Mon', 'Wed', 'Fri'],
+          vehicle: 'car',
+          seats: 1,
+          cost: 35,
+          safety: 'women_only',
+          notes: 'Looking for a safe women-only carpool to Science Block.',
+          status: 'active',
+          createdAt: Date.now() - 3600000 * 18
+        },
+        {
+          id: 'r7',
+          userId: 'u3',
+          type: 'offer',
+          originId: 'koramangala',
+          landmark: '80ft Road Coffee Day',
+          destId: 'science_block',
+          scheduleType: 'onetime',
+          date: tomorrow,
+          departTime: '09:15',
+          timeWindow: 20,
+          days: [],
+          vehicle: 'car',
+          seats: 2,
+          totalSeats: 2,
+          cost: 30,
+          safety: 'women_only',
+          notes: 'One-time drive for lab exam tomorrow morning.',
+          status: 'active',
+          createdAt: Date.now() - 3600000 * 10
+        },
+        {
+          id: 'r8',
+          userId: 'u4',
+          type: 'offer',
+          originId: 'btm',
+          landmark: 'Udupi Garden Signal',
+          destId: 'library_gate',
+          scheduleType: 'recurring',
+          date: today,
+          departTime: '10:00',
+          timeWindow: 30,
+          days: ['Tue', 'Thu'],
+          vehicle: 'bike',
+          seats: 1,
+          totalSeats: 1,
+          cost: 15,
+          safety: 'any',
+          notes: 'Heading for late morning studio classes.',
+          status: 'active',
+          createdAt: Date.now() - 3600000 * 6
+        },
+        {
+          id: 'r9',
+          userId: 'u2',
+          type: 'offer',
+          originId: 'ulsoor',
+          landmark: 'Trinity Metro Gate',
+          destId: 'hostel_gate',
+          scheduleType: 'recurring',
+          date: today,
+          departTime: '08:15',
+          timeWindow: 15,
+          days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+          vehicle: 'car',
+          seats: 0,
+          totalSeats: 3,
+          cost: 35,
+          safety: 'any',
+          notes: 'Completed last semester carpool group.',
+          status: 'completed',
+          createdAt: Date.now() - 86400000 * 14
+        },
+        {
+          id: 'r10',
+          userId: 'u1',
+          type: 'offer',
+          originId: 'indiranagar',
+          landmark: '12th Main Indiranagar',
+          destId: 'main_gate',
+          scheduleType: 'onetime',
+          date: today,
+          departTime: '17:30',
+          timeWindow: 20,
+          days: [],
+          vehicle: 'car',
+          seats: 2,
+          totalSeats: 2,
+          cost: 35,
+          safety: 'same_gender',
+          notes: 'Evening carpool session from Indiranagar — smooth trip.',
+          status: 'completed',
+          createdAt: Date.now() - 86400000 * 9
+        }
+      ],
+      requests: [
+        {
+          id: 'req1',
+          rideId: 'r2',
+          requesterId: 'u1',
+          hostId: 'u2',
+          status: 'accepted',
+          note: 'Hi Arjun! I can wait at Indiranagar 100ft Rd junction at 8:30.',
+          createdAt: Date.now() - 86400000 * 1.8
+        },
+        {
+          id: 'req2',
+          rideId: 'r4',
+          requesterId: 'u1',
+          hostId: 'u3',
+          status: 'pending',
+          note: 'Hey Sneha, would love to join on Thu/Fri if passing via Domlur.',
+          createdAt: Date.now() - 3600000 * 5
+        },
+        {
+          id: 'req3',
+          rideId: 'r9',
+          requesterId: 'u1',
+          hostId: 'u2',
+          status: 'accepted',
+          note: 'Count me in for the semester commute!',
+          createdAt: Date.now() - 86400000 * 13
+        }
+      ],
+      messages: [
+        {
+          id: 'm1',
+          threadKey: 'r2__u1__u2',
+          rideId: 'r2',
+          senderId: 'u2',
+          receiverId: 'u1',
+          text: 'Hey Priya! Accepted your request. I pass 100ft Road around 8:32 AM.',
+          timestamp: Date.now() - 86400000 * 1.5
+        },
+        {
+          id: 'm2',
+          threadKey: 'r2__u1__u2',
+          rideId: 'r2',
+          senderId: 'u1',
+          receiverId: 'u2',
+          text: 'Awesome, thanks! I’ll stand near the metro exit pillbox in a green jacket.',
+          timestamp: Date.now() - 86400000 * 1.4
+        }
+      ],
+      reviews: [
+        {
+          id: 'rev1',
+          rideId: 'r9',
+          reviewerId: 'u1',
+          revieweeId: 'u2',
+          rating: 5,
+          comment: 'Super punctual and safe driver! Made morning commutes stress-free.',
+          createdAt: Date.now() - 86400000 * 5
+        },
+        {
+          id: 'rev2',
+          rideId: 'r9',
+          reviewerId: 'u2',
+          revieweeId: 'u1',
+          rating: 5,
+          comment: 'Always ready on time at the pickup point. Great co-passenger!',
+          createdAt: Date.now() - 86400000 * 4
+        },
+        {
+          id: 'rev3',
+          rideId: 'r10',
+          reviewerId: 'u3',
+          revieweeId: 'u1',
+          rating: 5,
+          comment: 'Clean car and very friendly!',
+          createdAt: Date.now() - 86400000 * 3
+        }
+      ],
+      notifications: [
+        {
+          id: 'n1',
+          userId: 'u1',
+          text: 'Arjun Menon accepted your request for Ulsoor → North Gate (Engg Block). Contact details & chat are now unlocked!',
+          type: 'accepted',
+          read: false,
+          timestamp: Date.now() - 86400000 * 1.5
+        },
+        {
+          id: 'n2',
+          userId: 'u1',
+          text: 'Auto-Match Alert: Kabir Rao posted a ride from Indiranagar (96% match with your morning commute!).',
+          type: 'match',
+          read: false,
+          timestamp: Date.now() - 3600000 * 8
+        }
+      ],
+      reports: [
+        {
+          id: 'rep1',
+          reporterId: 'u3',
+          reportedUserId: 'u4',
+          rideId: 'r8',
+          reason: 'Late arrival',
+          details: 'Driver arrived 20 mins late without messaging beforehand (resolved after warning).',
+          status: 'open',
+          createdAt: Date.now() - 86400000 * 2
+        }
+      ],
+      blocks: [] // { blockerId, blockedId }
+    };
+  }
+
+  window.CampusData = {
+    DAYS_ORDER,
+    NEIGHBORHOODS,
+    DESTINATIONS,
+    AVATAR_COLORS,
+    makeSeedState,
+    getHoodById: (id) => NEIGHBORHOODS.find((n) => n.id === id) || NEIGHBORHOODS[0],
+    getDestById: (id) => DESTINATIONS.find((d) => d.id === id) || DESTINATIONS[0]
+  };
+})();

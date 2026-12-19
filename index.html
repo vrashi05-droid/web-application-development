@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusPool — Student Carpool &amp; Ride Share Board</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Auth Overlay / Landing Screen -->
+  <div id="auth-screen" class="auth-screen hidden">
+    <div class="auth-shell">
+      <div class="auth-hero">
+        <div class="brand brand-light">
+          <span class="brand-mark">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 17H3a1 1 0 0 1-1-1v-4l2.4-5.2A2 2 0 0 1 6.2 5h11.6a2 2 0 0 1 1.8 1.2L22 12v4a1 1 0 0 1-1 1h-2"/>
+              <circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/>
+            </svg>
+          </span>
+          <span class="brand-name">CampusPool</span>
+        </div>
+        <h1>Share the commute.<br/>Split the cost.<br/>Ride with classmates.</h1>
+        <p class="auth-lead">
+          Verified student carpool matching by neighborhood proximity, departure window, and class schedule. Built for safe, affordable, lower-carbon campus travel.
+        </p>
+        <div class="auth-stats">
+          <div class="auth-stat">
+            <strong id="auth-stat-rides">12</strong>
+            <span>Active Rides</span>
+          </div>
+          <div class="auth-stat">
+            <strong id="auth-stat-students">6</strong>
+            <span>Verified Students</span>
+          </div>
+          <div class="auth-stat">
+            <strong id="auth-stat-co2">48 kg</strong>
+            <span>CO₂ Saved</span>
+          </div>
+        </div>
+        <div class="auth-trust">
+          <div class="trust-pill">✓ <code>@college.edu</code> verification</div>
+          <div class="trust-pill">✓ Women-only filter</div>
+          <div class="trust-pill">✓ Privacy-first contact reveal</div>
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist">
+          <button class="auth-tab active" data-auth-mode="login" type="button">Log In</button>
+          <button class="auth-tab" data-auth-mode="signup" type="button">Sign Up</button>
+        </div>
+
+        <form id="login-form" class="auth-form">
+          <div class="field">
+            <label for="login-email">College Email</label>
+            <input type="email" id="login-email" placeholder="you@college.edu" required />
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" placeholder="••••••••" required />
+          </div>
+          <div id="login-error" class="form-error hidden"></div>
+          <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+        </form>
+
+        <form id="signup-form" class="auth-form hidden">
+          <div class="field-row">
+            <div class="field">
+              <label for="signup-name">Full Name</label>
+              <input type="text" id="signup-name" placeholder="Ananya Sharma" required />
+            </div>
+            <div class="field">
+              <label for="signup-dept">Dept / Year</label>
+              <input type="text" id="signup-dept" placeholder="CSE · 3rd Year" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="signup-email">College Email (must end with <code>@college.edu</code>)</label>
+            <input type="email" id="signup-email" placeholder="ananya.s@college.edu" required />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="signup-phone">Phone / WhatsApp</label>
+              <input type="tel" id="signup-phone" placeholder="+91 98765 43210" required />
+            </div>
+            <div class="field">
+              <label for="signup-gender">Gender (optional)</label>
+              <select id="signup-gender">
+                <option value="prefer_not">Prefer not to say</option>
+                <option value="female">Female</option>
+                <option value="male">Male</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="signup-hood">Home Neighborhood</label>
+              <select id="signup-hood"></select>
+            </div>
+            <div class="field">
+              <label for="signup-password">Password</label>
+              <input type="password" id="signup-password" placeholder="Min 6 characters" minlength="6" required />
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="signup-ec-name">Emergency Contact Name</label>
+              <input type="text" id="signup-ec-name" placeholder="Parent / Guardian" />
+            </div>
+            <div class="field">
+              <label for="signup-ec-phone">Emergency Phone</label>
+              <input type="tel" id="signup-ec-phone" placeholder="+91 98111 00000" />
+            </div>
+          </div>
+          <div id="signup-error" class="form-error hidden"></div>
+          <button type="submit" class="btn btn-primary btn-block">Create Account &amp; Verify OTP</button>
+        </form>
+
+        <div class="demo-accounts">
+          <div class="demo-title">Quick Demo Login (Instant Testing)</div>
+          <div id="demo-account-list" class="demo-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Application Shell -->
+  <div id="app-shell" class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <a href="#" class="brand" id="brand-home">
+            <span class="brand-mark">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 17H3a1 1 0 0 1-1-1v-4l2.4-5.2A2 2 0 0 1 6.2 5h11.6a2 2 0 0 1 1.8 1.2L22 12v4a1 1 0 0 1-1 1h-2"/>
+                <circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/>
+              </svg>
+            </span>
+            <span class="brand-name">CampusPool</span>
+          </a>
+
+          <nav class="nav-tabs" id="main-nav" aria-label="Primary navigation">
+            <button class="nav-tab active" data-view="browse" type="button">Find Rides</button>
+            <button class="nav-tab" data-view="matches" type="button">Best Matches</button>
+            <button class="nav-tab" data-view="map" type="button">Map View</button>
+            <button class="nav-tab" data-view="my-rides" type="button">My Rides</button>
+            <button class="nav-tab" data-view="messages" type="button">
+              Chat <span id="chat-unread-badge" class="nav-badge hidden">0</span>
+            </button>
+            <button class="nav-tab hidden" data-view="admin" id="admin-nav-btn" type="button">Admin</button>
+          </nav>
+        </div>
+
+        <div class="topbar-right">
+          <div class="eco-pill" title="Estimated CO₂ saved by campus carpooling">
+            <span class="eco-dot"></span>
+            <span id="header-co2">0 kg CO₂ saved</span>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btn-post-ride" type="button">+ Post Ride</button>
+          <button class="icon-btn" id="btn-cost-calc" title="Fuel & Cost Split Calculator" type="button" aria-label="Cost calculator">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/>
+              <line x1="8" y1="10" x2="8" y2="10.01"/><line x1="12" y1="10" x2="12" y2="10.01"/><line x1="16" y1="10" x2="16" y2="10.01"/>
+              <line x1="8" y1="14" x2="8" y2="14.01"/><line x1="12" y1="14" x2="12" y2="14.01"/><line x1="16" y1="14" x2="16" y2="14.01"/>
+              <line x1="8" y1="18" x2="12" y2="18"/><line x1="16" y1="18" x2="16" y2="18.01"/>
+            </svg>
+          </button>
+          <div class="notif-wrap">
+            <button class="icon-btn" id="btn-notifications" title="Notifications" type="button" aria-label="Notifications">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+              <span id="notif-badge" class="icon-badge hidden">0</span>
+            </button>
+            <div id="notif-dropdown" class="dropdown hidden">
+              <div class="dropdown-head">
+                <strong>Notifications</strong>
+                <button class="link-btn" id="btn-mark-all-read" type="button">Mark all read</button>
+              </div>
+              <div id="notif-list" class="notif-list"></div>
+            </div>
+          </div>
+
+          <div class="user-menu-wrap">
+            <button class="user-chip" id="btn-user-menu" type="button">
+              <span class="avatar avatar-sm" id="header-avatar">P</span>
+              <span class="user-chip-name" id="header-user-name">Priya</span>
+            </button>
+            <div id="user-dropdown" class="dropdown dropdown-sm hidden">
+              <div class="user-dd-head">
+                <strong id="dd-user-name">Priya Nair</strong>
+                <span id="dd-user-email" class="muted small">priya.n@college.edu</span>
+              </div>
+              <button class="dropdown-item" id="btn-open-profile" type="button">Profile &amp; Safety Settings</button>
+              <button class="dropdown-item" id="btn-verify-email" type="button">Verification Status</button>
+              <button class="dropdown-item" id="btn-switch-demo" type="button">Switch Demo User</button>
+              <div class="dropdown-divider"></div>
+              <button class="dropdown-item text-danger" id="btn-logout" type="button">Log Out</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- Dynamic Alert Banner (e.g., verify email reminder) -->
+      <div id="verify-banner" class="banner banner-amber hidden">
+        <span>Your college email isn’t verified yet. Verify with OTP to earn the trusted badge and unlock instant booking.</span>
+        <button class="btn btn-sm btn-warning" id="btn-banner-verify" type="button">Verify Now</button>
+      </div>
+
+      <!-- VIEW: BROWSE / FIND RIDES -->
+      <section id="view-browse" class="view active">
+        <div class="hero-strip">
+          <div>
+            <h2>Find a Campus Ride</h2>
+            <p class="muted">Browse verified drivers offering seats and classmates looking to share commutes.</p>
+          </div>
+          <div class="kpi-mini-row">
+            <div class="kpi-mini">
+              <span class="kpi-num" id="kpi-total-rides">0</span>
+              <span class="kpi-label">Active Posts</span>
+            </div>
+            <div class="kpi-mini">
+              <span class="kpi-num" id="kpi-co2-saved">0 kg</span>
+              <span class="kpi-label">CO₂ Saved</span>
+            </div>
+            <div class="kpi-mini">
+              <span class="kpi-num" id="kpi-money-saved">₹0</span>
+              <span class="kpi-label">Est. Fuel Saved</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-bar card">
+          <div class="filter-grid">
+            <div class="field">
+              <label for="f-role">Show</label>
+              <select id="f-role">
+                <option value="all">All Posts</option>
+                <option value="offer">Drivers Offering Seats</option>
+                <option value="request">Riders Seeking Rides</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-origin">Neighborhood</label>
+              <select id="f-origin">
+                <option value="all">Any Neighborhood</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-dest">Campus Destination</label>
+              <select id="f-dest">
+                <option value="all">Any Gate / Block</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-vehicle">Vehicle</label>
+              <select id="f-vehicle">
+                <option value="all">Any Vehicle</option>
+                <option value="car">Car</option>
+                <option value="bike">Bike / Scooter</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-search">Search</label>
+              <input type="search" id="f-search" placeholder="Landmark, name, note..." />
+            </div>
+          </div>
+          <div class="filter-footer">
+            <div class="toggle-group">
+              <label class="chip-toggle">
+                <input type="checkbox" id="f-verified" />
+                <span>Verified Only</span>
+              </label>
+              <label class="chip-toggle">
+                <input type="checkbox" id="f-women-only" />
+                <span>Women-Only</span>
+              </label>
+              <label class="chip-toggle">
+                <input type="checkbox" id="f-free" />
+                <span>Free Rides</span>
+              </label>
+              <label class="chip-toggle">
+                <input type="checkbox" id="f-recurring" />
+                <span>Recurring (Mon–Fri)</span>
+              </label>
+            </div>
+            <div class="filter-actions">
+              <select id="f-sort" class="select-sm" aria-label="Sort rides">
+                <option value="soonest">Sort: Earliest Time</option>
+                <option value="newest">Sort: Newest Posted</option>
+                <option value="cheapest">Sort: Lowest Cost</option>
+                <option value="rating">Sort: Highest Rating</option>
+              </select>
+              <button class="link-btn" id="btn-reset-filters" type="button">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="results-meta">
+          <span id="browse-count" class="muted">Showing 0 rides</span>
+        </div>
+        <div id="browse-list" class="rides-grid"></div>
+      </section>
+
+      <!-- VIEW: BEST MATCHES (MATCHING ENGINE) -->
+      <section id="view-matches" class="view hidden">
+        <div class="hero-strip">
+          <div>
+            <h2>Smart Ride Matching Engine</h2>
+            <p class="muted">Matches your active rides by <strong>Haversine distance</strong>, <strong>time-window overlap</strong>, <strong>days</strong>, and <strong>safety preferences</strong>.</p>
+          </div>
+          <button class="btn btn-outline btn-sm" id="btn-match-explain" type="button">How Scoring Works</button>
+        </div>
+
+        <div class="card match-controls">
+          <div class="match-ctrl-grid">
+            <div class="field">
+              <label for="m-ride-select">Match Against My Ride</label>
+              <select id="m-ride-select"></select>
+            </div>
+            <div class="field">
+              <label for="m-max-km">Max Pickup Radius: <strong id="m-max-km-val">5.0 km</strong></label>
+              <input type="range" id="m-max-km" min="1" max="15" step="0.5" value="5" />
+            </div>
+            <div class="field">
+              <label for="m-time-flex">Extra Time Tolerance: <strong id="m-time-flex-val">±15 min</strong></label>
+              <input type="range" id="m-time-flex" min="0" max="60" step="5" value="15" />
+            </div>
+            <div class="field match-checks">
+              <label class="chip-toggle">
+                <input type="checkbox" id="m-same-dest" checked />
+                <span>Same Destination</span>
+              </label>
+              <label class="chip-toggle">
+                <input type="checkbox" id="m-same-gender" />
+                <span>Same Gender Only</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div id="match-source-card"></div>
+        <div id="matches-list" class="rides-grid"></div>
+      </section>
+
+      <!-- VIEW: MAP VIEW -->
+      <section id="view-map" class="view hidden">
+        <div class="hero-strip">
+          <div>
+            <h2>Neighborhood Ride Map</h2>
+            <p class="muted">Explore nearby riders and drivers around campus gates. Click any pin to inspect pickup details &amp; distance.</p>
+          </div>
+          <div class="map-legend">
+            <span class="legend-item"><i class="dot dot-offer"></i> Driver Offer</span>
+            <span class="legend-item"><i class="dot dot-request"></i> Rider Request</span>
+            <span class="legend-item"><i class="dot dot-campus"></i> Campus Gate</span>
+          </div>
+        </div>
+
+        <div class="map-layout">
+          <div class="card map-stage-wrap">
+            <div class="map-toolbar">
+              <div class="toggle-group">
+                <button class="chip-btn active" data-map-filter="all" type="button">All Pins</button>
+                <button class="chip-btn" data-map-filter="offer" type="button">Drivers</button>
+                <button class="chip-btn" data-map-filter="request" type="button">Riders</button>
+              </div>
+              <label class="map-radius-ctrl">
+                Focus around:
+                <select id="map-center-hood" class="select-sm"></select>
+              </label>
+            </div>
+            <div id="map-canvas" class="map-canvas"></div>
+          </div>
+          <aside class="card map-sidebar">
+            <h3>Selected Ride</h3>
+            <div id="map-detail-panel" class="muted">
+              Click any pin on the map to preview the student’s route, departure window, distance from your neighborhood, and request a seat.
+            </div>
+            <hr class="soft-hr" />
+            <h4>Neighborhood Activity</h4>
+            <div id="map-hood-list" class="hood-list"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- VIEW: MY RIDES -->
+      <section id="view-my-rides" class="view hidden">
+        <div class="hero-strip">
+          <div>
+            <h2>My Rides &amp; Bookings</h2>
+            <p class="muted">Manage your posted rides, approve incoming requests, track sent requests, and review completed trips.</p>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btn-post-ride-2" type="button">+ Post New Ride</button>
+        </div>
+
+        <div class="sub-tabs" role="tablist">
+          <button class="sub-tab active" data-my-tab="posted" type="button">My Posted Rides</button>
+          <button class="sub-tab" data-my-tab="incoming" type="button">Incoming Requests <span id="incoming-count-badge" class="pill-count hidden">0</span></button>
+          <button class="sub-tab" data-my-tab="sent" type="button">My Requests</button>
+          <button class="sub-tab" data-my-tab="history" type="button">History &amp; Reviews</button>
+        </div>
+
+        <div id="my-rides-content"></div>
+      </section>
+
+      <!-- VIEW: MESSAGES / CHAT -->
+      <section id="view-messages" class="view hidden">
+        <div class="hero-strip">
+          <div>
+            <h2>In-App Messages</h2>
+            <p class="muted">Chat unlocks automatically once a ride request is accepted. Phone numbers remain private until acceptance.</p>
+          </div>
+        </div>
+        <div class="card chat-shell">
+          <aside class="chat-sidebar">
+            <div class="chat-sidebar-head">Accepted Matches</div>
+            <div id="chat-threads" class="chat-threads"></div>
+          </aside>
+          <div class="chat-main">
+            <div id="chat-header" class="chat-header">Select a conversation</div>
+            <div id="chat-messages" class="chat-messages"></div>
+            <form id="chat-form" class="chat-form hidden">
+              <input type="text" id="chat-input" placeholder="Coordinate pickup landmark, timing, or helmet..." autocomplete="off" required />
+              <button type="submit" class="btn btn-primary">Send</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: ADMIN DASHBOARD -->
+      <section id="view-admin" class="view hidden">
+        <div class="hero-strip">
+          <div>
+            <h2>Admin Moderation Dashboard</h2>
+            <p class="muted">Manage student verification, review safety reports, and monitor campus sustainability impact.</p>
+          </div>
+        </div>
+        <div id="admin-kpis" class="kpi-grid"></div>
+        <div class="sub-tabs">
+          <button class="sub-tab active" data-admin-tab="reports" type="button">Safety Reports</button>
+          <button class="sub-tab" data-admin-tab="users" type="button">Students</button>
+          <button class="sub-tab" data-admin-tab="rides" type="button">All Rides</button>
+        </div>
+        <div id="admin-content" class="card admin-panel"></div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
+      <button class="mnav-btn active" data-view="browse" type="button">Rides</button>
+      <button class="mnav-btn" data-view="matches" type="button">Matches</button>
+      <button class="mnav-btn" data-view="map" type="button">Map</button>
+      <button class="mnav-btn" data-view="my-rides" type="button">My Rides</button>
+      <button class="mnav-btn" data-view="messages" type="button">Chat</button>
+    </nav>
+  </div>
+
+  <!-- MODAL: Post / Edit Ride -->
+  <div id="modal-ride" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-ride-title">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-head">
+        <h3 id="modal-ride-title">Post a Ride</h3>
+        <button class="modal-close" data-close-modal="modal-ride" type="button">&times;</button>
+      </div>
+      <form id="ride-form" class="modal-body">
+        <input type="hidden" id="ride-edit-id" />
+        <div class="role-switch">
+          <label class="role-option">
+            <input type="radio" name="ride-type" value="offer" checked />
+            <div>
+              <strong>Driver — Offering Seats</strong>
+              <span>I have a car or bike heading to campus</span>
+            </div>
+          </label>
+          <label class="role-option">
+            <input type="radio" name="ride-type" value="request" />
+            <div>
+              <strong>Rider — Looking for a Ride</strong>
+              <span>I want to join someone heading my way</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="ride-origin">Start Neighborhood</label>
+            <select id="ride-origin" required></select>
+          </div>
+          <div class="field">
+            <label for="ride-landmark">Exact Pickup Landmark</label>
+            <input type="text" id="ride-landmark" placeholder="e.g., Metro Gate 2, Central Park" required />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="ride-dest">Campus Destination / Gate</label>
+            <select id="ride-dest" required></select>
+          </div>
+          <div class="field">
+            <label for="ride-schedule-type">Schedule Type</label>
+            <select id="ride-schedule-type">
+              <option value="recurring">Recurring (Weekly)</option>
+              <option value="onetime">One-Time Ride</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row three">
+          <div class="field" id="ride-date-wrap">
+            <label for="ride-date">Date</label>
+            <input type="date" id="ride-date" />
+          </div>
+          <div class="field">
+            <label for="ride-time">Departure Time</label>
+            <input type="time" id="ride-time" value="08:30" required />
+          </div>
+          <div class="field">
+            <label for="ride-window">Flexible Window</label>
+            <select id="ride-window">
+              <option value="10">±10 min</option>
+              <option value="15" selected>±15 min</option>
+              <option value="20">±20 min</option>
+              <option value="30">±30 min</option>
+              <option value="45">±45 min</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field" id="ride-days-wrap">
+          <label>Recurring Days</label>
+          <div class="day-picker" id="ride-days-picker">
+            <label class="day-chip"><input type="checkbox" value="Mon" checked /><span>Mon</span></label>
+            <label class="day-chip"><input type="checkbox" value="Tue" checked /><span>Tue</span></label>
+            <label class="day-chip"><input type="checkbox" value="Wed" checked /><span>Wed</span></label>
+            <label class="day-chip"><input type="checkbox" value="Thu" checked /><span>Thu</span></label>
+            <label class="day-chip"><input type="checkbox" value="Fri" checked /><span>Fri</span></label>
+            <label class="day-chip"><input type="checkbox" value="Sat" /><span>Sat</span></label>
+            <label class="day-chip"><input type="checkbox" value="Sun" /><span>Sun</span></label>
+          </div>
+        </div>
+
+        <div class="field-row three">
+          <div class="field">
+            <label for="ride-vehicle">Vehicle Type</label>
+            <select id="ride-vehicle">
+              <option value="car">Car</option>
+              <option value="bike">Bike / Scooter</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ride-seats">Seats (Available / Needed)</label>
+            <input type="number" id="ride-seats" min="1" max="6" value="3" required />
+          </div>
+          <div class="field">
+            <label for="ride-cost">Cost Split per Seat (₹)</label>
+            <input type="number" id="ride-cost" min="0" max="500" step="5" value="40" />
+            <span class="hint">Set 0 for a free ride.</span>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="ride-safety">Safety Preference</label>
+            <select id="ride-safety">
+              <option value="any">Open to all verified students</option>
+              <option value="women_only">Women-only ride</option>
+              <option value="same_gender">Same-gender preferred</option>
+            </select>
+          </div>
+          <div class="field inline-end">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-inline-calc">Suggest Fair Split (Calc)</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="ride-notes">Notes (optional)</label>
+          <textarea id="ride-notes" rows="2" placeholder="AC car, spare helmet, no smoking, music ok..."></textarea>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" data-close-modal="modal-ride">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="ride-submit-btn">Publish Ride</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Generic Info / Action Modal -->
+  <div id="modal-generic" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3 id="modal-generic-title">Details</h3>
+        <button class="modal-close" data-close-modal="modal-generic" type="button">&times;</button>
+      </div>
+      <div id="modal-generic-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/matching.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
